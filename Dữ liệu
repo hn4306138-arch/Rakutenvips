@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo Săn Đơn & Ví Tiền</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; color: #111; }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-top: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .stat { background: #f8fafc; border-radius: 10px; padding: 12px; }
+    .stat b { font-size: 20px; display: block; margin-top: 4px; }
+    select, button { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; margin-top: 8px; }
+    button { background: #0f766e; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .notice { background: #fef9c3; border-radius: 10px; padding: 12px; margin-top: 10px; display: none; }
+    ul { padding-left: 18px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">DEMO UI — DỮ LIỆU MÔ PHỎNG</span>
+    <div class="card">
+      <h2>Săn đơn & ví tiền</h2>
+      <div class="stats">
+        <div class="stat">Hoàn tất trong ngày<b id="todayCount">0</b></div>
+        <div class="stat">Toàn bộ đơn<b id="totalCount">0</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="product">Chọn sản phẩm</label>
+      <select id="product">
+        <option value="Xiaomi Mi Band 7 Pro|1090000">Xiaomi Mi Band 7 Pro — 1.090.000 đ</option>
+        <option value="Xiaomi Mi Band 8 Pro|1550000">Xiaomi Mi Band 8 Pro — 1.550.000 đ</option>
+        <option value="Redmi Watch 3|1990000">Redmi Watch 3 — 1.990.000 đ</option>
+        <option value="Nồi cơm Tefal 1.5L|1690000">Nồi cơm Tefal 1.5L — 1.690.000 đ</option>
+      </select>
+      <button id="submitBtn" type="button">Gửi đơn</button>
+      <div class="notice" id="notice"></div>
+    </div>
+
+    <div class="card">
+      <h3>Lịch sử đơn hàng</h3>
+      <ul id="history"></ul>
+    </div>
+  </div>
+
+  <script>
+    let total = 0;
+    let today = 0;
+    const productEl = document.getElementById("product");
+    const noticeEl = document.getElementById("notice");
+    const historyEl = document.getElementById("history");
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const [name, price] = productEl.value.split("|");
+      total += 1;
+      today += 1;
+
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("todayCount").textContent = today;
+
+      noticeEl.style.display = "block";
+      noticeEl.textContent = "Đã gửi: " + name + " (" + Number(price).toLocaleString("vi-VN") + " đ)";
+
+      const li = document.createElement("li");
+      li.textContent = name + " — " + Number(price).toLocaleString("vi-VN") + " đ";
+      historyEl.prepend(li);
+    });
+  </script>
+</body>
+</html>

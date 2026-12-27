@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo Săn Đơn & Ví Tiền</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f8; color: #111; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-top: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat { background: #f8fafc; border-radius: 10px; padding: 10px; }
+    .stat b { font-size: 16px; display: block; margin-top: 4px; }
+    select, button, input[type="file"] { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; margin-top: 8px; box-sizing: border-box; }
+    button { background: #0f766e; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .notice { background: #fef9c3; border-radius: 10px; padding: 12px; margin-top: 10px; display: none; }
+    ul { padding-left: 18px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    .muted { color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">DEMO UI — DỮ LIỆU MÔ PHỎNG</span>
+    <div class="card">
+      <h2>Săn đơn & ví tiền</h2>
+      <div class="stats">
+        <div class="stat">Hoàn tất trong ngày<b id="todayCount">0</b></div>
+        <div class="stat">Toàn bộ đơn<b id="totalCount">0</b></div>
+        <div class="stat">Số dư ví (demo)<b id="balanceText">0 đ</b></div>
+      </div>
+      <label class="muted" style="display:block;margin-top:10px;">Nạp file JSON dữ liệu (tùy chọn)</label>
+      <input type="file" id="jsonFile" accept=".json,application/json" />
+    </div>
+
+    <div class="card">
+      <label for="product">Chọn sản phẩm</label>
+      <select id="product"></select>
+      <button id="submitBtn" type="button">Gửi đơn</button>
+      <div class="notice" id="notice"></div>
+    </div>
+
+    <div class="card">
+      <h3>Lịch sử đơn hàng</h3>
+      <ul id="history"></ul>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DATA = {
+      products: [
+        { id: "PMY5KEN0S", name: "IP 15", price: 0, comm: 0 },
+        { id: "M7P", name: "Xiaomi Mi Band 7 Pro", price: 1090000, comm: 2 },
+        { id: "M8P", name: "Xiaomi Mi Band 8 Pro", price: 1550000, comm: 2 },
+        { id: "RW3", name: "Redmi Watch 3", price: 1990000, comm: 2 }
+      ],
+      wallet: {
+        balance: 46200000,
+        orders: [
+          { id: "Đ1", product: "Đơn săn sản phẩm", price: 29500000, status: "Hoàn thành", date: "1/10/2025" }
+        ]
+      }
+    };
+
+    let state = structuredClone(INITIAL_DATA);
+    let todayCount = 0;
+    let totalCount = state.wallet.orders.length;
+
+    const productEl = document.getElementById("product");
+    const noticeEl = document.getElementById("notice");
+    const historyEl = document.getElementById("history");
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function render() {
+      document.getElementById("todayCount").textContent = todayCount;
+      document.getElementById("totalCount").textContent = totalCount;
+      document.getElementById("balanceText").textContent = fmt(state.wallet?.balance);
+
+      const list = state.products?.length ? state.products : INITIAL_DATA.products;
+      productEl.innerHTML = list.map((p, i) =>
+        `<option value="${i}">${p.name} — ${fmt(p.price)}</option>`
+      ).join("");
+
+      const orders = state.wallet?.orders || [];
+      historyEl.innerHTML = orders.map(o =>
+        `<li>[${o.id || "MỚI"}] ${o.product} — ${fmt(o.price)} (${o.status || "Đã gửi"})</li>`
+      ).join("");
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const list = state.products?.length ? state.products : INITIAL_DATA.products;
+      const p = list[Number(productEl.value)] || list[0];
+
+      todayCount += 1;
+      totalCount += 1;
+
+      state.wallet = state.wallet || { balance: 0, orders: [] };
+      state.wallet.orders.unshift({
+        id: "Đ" + totalCount,
+        product: p.name,
+        price: p.price,
+        status: "Đã gửi",
+        date: new Date().toLocaleDateString("vi-VN")
+      });
+
+      noticeEl.style.display = "block";
+      noticeEl.textContent = `Đã gửi: ${p.name} (${fmt(p.price)}) — đã lưu vào lịch sử.`;
+      render();
+    });
+
+    document.getElementById("jsonFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state = parsed;
+        totalCount = state.wallet?.orders?.length || 0;
+        render();
+        noticeEl.style.display = "block";
+        noticeEl.textContent = "Đã nạp dữ liệu từ file JSON.";
+      } catch {
+        alert("File JSON không hợp lệ.");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
